@@ -87,7 +87,7 @@ function start(){
 
 function render(){
   const idx = order[current], q = QUESTIONS[idx];
-  document.getElementById('bar').firstElementChild.style.width = Math.round(current/order.length*100)+'%';
+  document.getElementById('bar').style.width = Math.round(current/order.length*100)+'%';
   let html = '<div class="qcard"><div class="top"><span class="qnum">ВОПРОС '+(current+1)+' / '+QUESTIONS.length+'</span><span class="qnum">счёт: '+score+'</span></div>';
   html += '<div class="qtext">'+q.q+'</div>';
   const opts = q.shuffled || (q.shuffled = shuffle(q.o.map((text,i)=>({text, correct: i===q.a}))));
@@ -135,7 +135,7 @@ const MODULES = {
 };
 
 function finish(){
-  document.getElementById('bar').firstElementChild.style.width = '100%';
+  document.getElementById('bar').style.width = '100%';
   const weak = [...new Set(answers.filter(a=>!a.ok).map(a=>a.m))];
   let html = '<div class="qcard"><div style="text-align:center"><div class="result-score">'+score+' / '+QUESTIONS.length+'</div><div class="result-badge">'+badge(score)+'</div></div>';
   if (weak.length){
