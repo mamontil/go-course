@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Квиз: проверь свой уровень Go за 3 минуты | Go-Тренажер</title>
+<meta name="description" content="10 вопросов на реальные грабли Go: слайсы, горутины, defer, ошибки. Узнай свой уровень и получи список уроков, которые подтянут слабые места. Бесплатно.">
+<meta property="og:title" content="Проверь свой уровень Go за 3 минуты">
+<meta property="og:description" content="10 вопросов на реальные грабли Go. Результат с разбором слабых мест и ссылками на уроки.">
+<link rel="stylesheet" href="/style.css">
+<style>
+:root{--bg:#0d1117;--panel:#161b22;--border:#30363d;--text:#e6edf3;--muted:#8b949e;--accent:#4f46e5;--accent2:#a21caf;--ok:#22c55e;--bad:#f87171}
+body{margin:0;background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,-apple-system,sans-serif;line-height:1.5}
+.wrap{max-width:680px;margin:0 auto;padding:20px 16px 60px}
+.logo{display:inline-block;margin:14px 0 6px;font-size:20px;font-weight:800;color:var(--text);text-decoration:none}
+.logo span{color:#8b5cf6}
+h1{font-size:24px;margin:10px 0 6px}
+.sub{color:var(--muted);font-size:15px;margin:0 0 22px}
+.qcard{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:18px;margin:14px 0}
+.qnum{font-size:12px;color:var(--muted);font-weight:700;letter-spacing:.4px}
+.qtext{font-size:16.5px;margin:6px 0 14px;font-weight:600}
+.opt{display:block;width:100%;text-align:left;background:#0d1117;border:1px solid var(--border);color:var(--text);border-radius:10px;padding:12px 14px;font-size:15px;margin:8px 0;cursor:pointer;min-height:44px}
+.opt:hover{border-color:var(--accent)}
+.opt.sel{border-color:var(--accent);background:rgba(99,102,241,.15)}
+.opt.correct{border-color:var(--ok);background:rgba(34,197,94,.12)}
+.opt.wrong{border-color:var(--bad);background:rgba(248,113,113,.12)}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.bar{height:6px;background:var(--border);border-radius:3px;overflow:hidden;margin-bottom:16px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .3s}
+.btn{display:inline-block;border:0;border-radius:12px;padding:13px 22px;font-size:15px;font-weight:700;cursor:pointer;text-decoration:none;min-height:44px}
+.btn-main{background:linear-gradient(120deg,var(--accent),var(--accent2));color:#fff;width:100%;margin-top:14px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn-alt{background:#0d1117;border:1px solid var(--border);color:var(--text)}
+.result-score{font-size:44px;font-weight:800;margin:8px 0}
+.result-badge{font-size:17px;font-weight:700;color:#c4b5fd;margin-bottom:14px}
+.modlink{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin:8px 0;text-decoration:none;color:var(--text);font-size:14.5px}
+.modlink small{color:var(--muted)}
+.modlink:hover{border-color:var(--accent)}
+.muted{color:var(--muted);font-size:13.5px}
+@media (max-width:600px){h1{font-size:20px}.wrap{padding:12px 12px 50px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="logo" href="/">Go-<span>Тренажер</span></a>
+<h1>Квиз: какой у тебя уровень Go?</h1>
+<p class="sub">10 вопросов на реальные грабли языка. Без регистрации, 3 минуты. После ответа — разбор слабых мест и ссылки на уроки.</p>
+<div class="bar"><i id="bar" style="width:0"></i></div>
+<div id="quiz"></div>
+<div id="result"></div>
+</div>
+
+<script>
+const QUESTIONS = [
+  {m:1, q:"Что выведет <code>fmt.Println(\"Hello\", \"World\")</code>?",
+   o:["Hello World","HelloWorld","Hello, World","ошибка компиляции"], a:0},
+  {m:1, q:"Какое нулевое значение у переменной <code>var x int</code>, если её не инициализировать?",
+   o:["0","nil","undefined","переменная не скомпилируется"], a:0},
+  {m:5, q:"<code>var s []int</code> без инициализации. Чему равен <code>len(s)</code>?",
+   o:["0","nil","1","паника"], a:0},
+  {m:5, q:"Что делает <code>append</code>, когда ёмкость слайса исчерпана?",
+   o:["выделяет новый массив с большей ёмкостью и копирует элементы","падает с паникой","перезаписывает последний элемент","ничего, нужно вызвать cap() вручную"], a:0},
+  {m:5, q:"В каком порядке выполнятся несколько <code>defer</code> внутри одной функции?",
+   o:["в обратном порядке — последний зарегистрированный сработает первым","в порядке регистрации","одновременно","зависит от сборщика мусора"], a:0},
+  {m:6, q:"Как правильно обернуть ошибку, добавив контекст?",
+   o:['fmt.Errorf("loading config: %w", err)','fmt.Sprintf("loading config: %v", err)','errors.New(err.Error())','panic(err)'], a:0},
+  {m:7, q:"Что такое горутина?",
+   o:["легковесный поток, управляемый рантаймом Go","системный поток ОС","алиас для callback-функции","особый тип канала"], a:0},
+  {m:7, q:"Горутина читает из канала, в который никто не пишет и он не закрыт. Что произойдёт?",
+   o:["горутина заблокируется навсегда — дедлок","прочитает zero value","паника read from closed channel","рантайм бросит исключение"], a:0},
+  {m:5, q:"Что вернёт чтение отсутствующего ключа из <code>map[string]int</code>?",
+   o:["0 — zero value для int","nil","панику key not found","undefined"], a:0},
+  {m:11, q:"Что такое <code>any</code> в дженериках?",
+   o:["алиас для interface{}","отдельный тип-дженерик","синоним null","ключевое слово для generic-констрейнтов"], a:0},
+];
+
+let order = [], current = 0, score = 0, answers = [];
+
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function esc(s){ return s; }
+
+function start(){
+  order = QUESTIONS.map((q,i)=>i);
+  current = 0; score = 0; answers = [];
+  render();
+}
+
+function render(){
+  const idx = order[current], q = QUESTIONS[idx];
+  document.getElementById('bar').firstElementChild.style.width = Math.round(current/order.length*100)+'%';
+  let html = '<div class="qcard"><div class="top"><span class="qnum">ВОПРОС '+(current+1)+' / '+QUESTIONS.length+'</span><span class="qnum">счёт: '+score+'</span></div>';
+  html += '<div class="qtext">'+q.q+'</div>';
+  const opts = q.shuffled || (q.shuffled = shuffle(q.o.map((text,i)=>({text, correct: i===q.a}))));
+  opts.forEach((o,i)=>{
+    html += '<button class="opt" data-c="'+(o.correct?1:0)+'" onclick="pick(this)">'+esc(o.text)+'</button>';
+  });
+  html += '</div>';
+  document.getElementById('quiz').innerHTML = html;
+}
+
+function pick(btn){
+  const card = document.querySelector('#quiz .qcard');
+  const correct = btn.dataset.c === '1';
+  card.querySelectorAll('.opt').forEach(b=>{
+    b.disabled = true;
+    if (b === btn){ b.classList.add(correct ? 'correct' : 'wrong'); }
+    if (b.dataset.c === '1' && !correct){ b.classList.add('correct'); }
+  });
+  if (correct) score++;
+  const idx = order[current];
+  answers.push({m: QUESTIONS[idx].m, ok: correct});
+  setTimeout(next, 650);
+}
+
+function next(){
+  current++;
+  if (current < order.length){ render(); return; }
+  finish();
+}
+
+function badge(score){
+  if (score >= 9) return 'Ты читал спецификацию';
+  if (score >= 7) return 'Уверенный Middle';
+  if (score >= 5) return 'Крепкий Junior';
+  if (score >= 3) return 'Новичок с потенциалом';
+  return 'Добро пожаловать в Go';
+}
+
+const MODULES = {
+  1:{n:'Раздел 1: Знакомство со вселенной Go', id:1},
+  5:{n:'Раздел 5: Слайсы, мапы и память', id:37},
+  6:{n:'Раздел 6: Указатели и ошибки', id:41},
+  7:{n:'Раздел 7: Конкурентность', id:48},
+  11:{n:'Раздел 11: Дженерики глубже', id:79},
+};
+
+function finish(){
+  document.getElementById('bar').firstElementChild.style.width = '100%';
+  const weak = [...new Set(answers.filter(a=>!a.ok).map(a=>a.m))];
+  let html = '<div class="qcard"><div style="text-align:center"><div class="result-score">'+score+' / '+QUESTIONS.length+'</div><div class="result-badge">'+badge(score)+'</div></div>';
+  if (weak.length){
+    html += '<p style="margin:10px 0 4px;font-weight:700">Темы, которые стоит подтянуть:</p>';
+    weak.forEach(m=>{
+      const md = MODULES[m];
+      html += '<a class="modlink" href="/?id='+md.id+'">'+md.n+'<small>пройти →</small></a>';
+    });
+  } else {
+    html += '<p>Ни одной ошибки. Пора на боевой backend — загляни в раздел 9 тренажёра.</p>';
+  }
+  html += '<a class="btn btn-main" href="/?id=1">Открыть тренажёр →</a>';
+  html += '<button class="btn btn-alt" style="width:100%;margin-top:10px" onclick="share()">Поделиться результатом</button>';
+  html += '<p class="muted" style="text-align:center;margin-top:12px">94 бесплатных урока Go прямо в браузере — <a href="/">go.zanyatsya.ru</a></p>';
+  html += '</div>';
+  document.getElementById('quiz').innerHTML = '';
+  document.getElementById('result').innerHTML = html;
+}
+
+function share(){
+  const text = 'Мой результат квиза по Go: ' + score + '/' + QUESTIONS.length + ' — ' + badge(score) + '. Проверь себя:';
+  const url = location.origin + '/quiz.html';
+  if (navigator.share){
+    navigator.share({title:'Квиз по Go', text:text, url:url}).catch(function(){});
+  } else if (navigator.clipboard){
+    navigator.clipboard.writeText(text + ' ' + url).then(function(){
+      const b = document.querySelector('.btn-alt');
+      if (b){ b.textContent = 'Скопировано в буфер'; b.style.borderColor = '#22c55e'; }
+    }).catch(function(){});
+  }
+}
+
+start();
+</script>
+
+<!-- Yandex.Metrika counter -->
+<script type="text/javascript">
+(function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+m[i].l=1*new Date();for(var j=0;j<document.scripts.length;j++){if(document.scripts[j].src === r){ return; }}
+k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})
+(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=113119749', 'ym');
+ym(113119749, 'init', {ssr:true, webvisor:true, clickmap:true, accurateTrackBounce:true, trackLinks:true});
+</script>
+<noscript><div><img src="https://mc.yandex.ru/watch/113119749" style="position:absolute;left:-9999px;" alt=""/></div></noscript>
+<!-- /Yandex.Metrika counter -->
+</body>
+</html>
