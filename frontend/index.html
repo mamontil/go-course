@@ -23,7 +23,7 @@
     <meta name="twitter:description" content="94 урока Go (Golang) с реальным компилятором и трафаретами-подсказками. Начни за 10 секунд, без установки.">
     <meta name="twitter:image" content="https://go.zanyatsya.ru/og-image.png">
     <link rel="preload" as="image" href="/og-image.png" fetchpriority="low">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="/style.css">
     <link rel="icon" type="image/x-icon" href="/favicon.ico">
     <meta name="yandex-verification" content="09c23db0f0df7485" />
 
@@ -282,8 +282,26 @@
     let appModules = [];        // [{ moduleId, title, lessons: [...] }] — строится в initApp
     let currentModuleIndex = 0;
 
-    async function checkAuthOnLoad() {
-        // 1. Cookie Notice
+    // ─── Адреса уроков: /lesson/12-logicheskoe-ili ───
+    function lessonSlug(text) {
+        const map = {а:'a',б:'b',в:'v',г:'g',д:'d',е:'e',ё:'e',ж:'zh',з:'z',и:'i',й:'j',к:'k',л:'l',м:'m',
+            н:'n',о:'o',п:'p',р:'r',с:'s',т:'t',у:'u',ф:'f',х:'h',ц:'c',ч:'ch',ш:'sh',щ:'sch',ъ:'',
+            ы:'y',ь:'',э:'e',ю:'yu',я:'ya'};
+        return text.toLowerCase().split('').map(ch => map[ch] ?? ch)
+            .join('').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80);
+    }
+
+    function lessonPath(lesson) {
+        const short = lesson.title.replace(/^Урок\s+\d+:\s*/, '');
+        return '/lesson/' + lesson.id + '-' + (lessonSlug(short) || 'urok');
+    }
+
+    function lessonIdFromPath() {
+        const match = window.location.pathname.match(/^\/lesson\/(\d+)/);
+        return match ? match[1] : null;
+    }
+
+    async function checkAuthOnLoad() {        // 1. Cookie Notice
         if (!localStorage.getItem('cookie_accepted')) {
             const cookieNotice = document.getElementById('cookie-notice');
             if (cookieNotice) cookieNotice.style.display = 'flex';
@@ -312,7 +330,7 @@
 
         // 3. Логика навигации (не меняем)
         const params = new URLSearchParams(window.location.search);
-        const lessonId = params.get('id');
+        const lessonId = window.__LESSON_ID__ || params.get('id') || lessonIdFromPath();
 
         if (lessonId) {
             showAppView();
@@ -373,7 +391,7 @@
     }
 
     function showLandingView() {
-        window.history.pushState({}, '', window.location.pathname);
+        window.history.pushState({}, '', '/');
 
         document.getElementById('landing-view').style.display = 'block';
         document.getElementById('app-view').style.display = 'none';
@@ -462,10 +480,10 @@
         currentLessonIndex = index;
         const lesson = lessons[index];
 
-        document.title = lesson.title + " | Go-Тренажер";
-        document.querySelector('meta[name="description"]').setAttribute("content", lesson.title + " — разбор темы на практике.");
+        document.title = lesson.title.replace(/^Урок\s+\d+:\s*/, '') + ' — урок ' + lesson.id + ' курса Go с тренажёром';
+        document.querySelector('meta[name="description"]').setAttribute("content", lesson.title + " — разбор темы на практике в интерактивном тренажёре Go.");
         const canon = document.getElementById('canonical-link');
-        if (canon) canon.href = 'https://go.zanyatsya.ru/?id=' + lesson.id;
+        if (canon) canon.href = 'https://go.zanyatsya.ru' + lessonPath(lesson);
 
         // Синхронизируем двухуровневую навигацию: раздел → урок
         let mIndex = appModules.findIndex(m => m.lessons.includes(lesson));
@@ -497,7 +515,7 @@
         const lesson = window.lessons[index];
 
         // Обновляем URL в адресной строке без перезагрузки
-        window.history.pushState({ id: lesson.id }, '', `?id=${lesson.id}`);
+        window.history.pushState({ id: lesson.id }, '', lessonPath(lesson));
         loadLesson(parseInt(index));
     }
 
