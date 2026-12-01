@@ -700,9 +700,19 @@ footer a:hover { text-decoration: underline; }
     #app-view header { padding: 10px 14px; gap: 8px; flex-wrap: wrap; }
     #app-view header h1 { font-size: 14px; }
     /* 16px обязателен: меньший кегль у select/input вызывает авто-зум на iOS */
-    .navigation-select { font-size: 16px; padding: 6px 8px; }
-    .nav-selectors { width: 100%; order: -1; }
-    .nav-module, .nav-lesson { width: 50% !important; max-width: 50%; min-width: 0; }
+    .navigation-select { font-size: 16px; padding: 6px 8px; min-width: 0; }
+    /* правый блок раньше не переносился и вылезал за экран */
+    .header-right { flex: 1 1 100%; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+    .nav-selectors { flex: 1 1 100%; width: 100%; order: -1; }
+    .nav-module, .nav-lesson { flex: 1 1 0; width: auto !important; max-width: none !important; min-width: 0; }
+
+    /* Текст урока и код не должны вылезать за экран */
+    #theory-content { overflow-wrap: anywhere; }
+    #theory-content pre,
+    #theory-content code,
+    #theory-content table { white-space: pre-wrap; word-break: break-word; max-width: 100%; }
+    #theory-content table { display: block; overflow-x: auto; }
+    .editor-wrapper, .editor-wrapper pre, .code-area { max-width: 100%; overflow-x: auto; }
 
     /* Main layout — вертикально на мобиле */
     .main-container {
