@@ -702,8 +702,9 @@ footer a:hover { text-decoration: underline; }
     /* 16px обязателен: меньший кегль у select/input вызывает авто-зум на iOS */
     .navigation-select { font-size: 16px; padding: 6px 8px; min-width: 0; }
     /* правый блок раньше не переносился и вылезал за экран */
-    .header-right { flex: 1 1 100%; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
-    .nav-selectors { flex: 1 1 100%; width: 100%; order: -1; }
+    #app-view header { min-width: 0; max-width: 100%; }
+    .header-right { flex: 1 1 100%; flex-wrap: wrap; justify-content: space-between; gap: 8px; min-width: 0; max-width: 100%; }
+    .nav-selectors { flex: 1 1 100%; width: 100%; order: -1; min-width: 0; max-width: 100%; }
     .nav-module, .nav-lesson { flex: 1 1 0; width: auto !important; max-width: none !important; min-width: 0; }
 
     /* Текст урока и код не должны вылезать за экран */
