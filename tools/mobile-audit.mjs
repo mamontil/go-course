@@ -13,6 +13,14 @@ const child = spawn(CHROME, [
 
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
+// Страховка: если страница зависла и не отдаёт ответ, скрипт не должен висеть вечно
+const watchdog = setTimeout(() => {
+  console.error('таймаут проверки: страница не ответила');
+  try { child.kill('SIGKILL'); } catch {}
+  process.exit(2);
+}, 120000);
+watchdog.unref();
+
 async function targets() {
   for (let i = 0; i < 40; i++) {
     try {
@@ -45,7 +53,7 @@ function send(method, params = {}) {
 await send('Page.enable');
 await send('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 2, mobile: true });
 await send('Page.navigate', { url });
-await sleep(3500);
+await sleep(6000);
 
 const expr = `(() => {
   const vw = window.innerWidth;
@@ -56,7 +64,9 @@ const expr = `(() => {
     const r = el.getBoundingClientRect();
     const cs = getComputedStyle(el);
     if (cs.display === 'none' || cs.visibility === 'hidden') continue;
-    if (r.width === 0) continue;
+    if (r.width < 3) continue;                 // рекламные пиксели и невидимки
+    if (el.tagName === 'IFRAME') continue;      // рекламные фреймы Яндекса
+    if (el.id && /^(ad|yandex|id\d)/.test(el.id)) continue;
     if (r.right > vw + 1 || r.left < -1) {
       const path = el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + (el.className && typeof el.className === 'string' ? '.' + el.className.trim().split(/\\s+/).slice(0,2).join('.') : '');
       over.push({ el: path, left: Math.round(r.left), right: Math.round(r.right), w: Math.round(r.width), text: (el.textContent || '').trim().slice(0, 40) });
@@ -83,6 +93,7 @@ fs.writeFileSync(name, Buffer.from(shot.result.data, 'base64'));
 
 console.log(JSON.stringify(res.result.result.value, null, 2));
 console.log('скриншот:', name);
+clearTimeout(watchdog);
 ws.close();
 child.kill();
 process.exit(0);
